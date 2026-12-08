@@ -67,6 +67,8 @@ class LibraryListActivity final : public UiTabListActivity {
   static constexpr freeink::ui::ActionId ACTION_SEARCH = ACTION_TAB_USER;
   static constexpr freeink::ui::ActionId ACTION_REBUILD = ACTION_SEARCH + 1;
   static constexpr freeink::ui::ActionId ACTION_BACK = ACTION_REBUILD + 1;
+  // A tap on an author heading in Author-sorted search results.
+  static constexpr freeink::ui::ActionId ACTION_AUTHOR_HEADING = ACTION_BACK + 1;
 
   // Walk the card and write a fresh index. Blocking, with a popup: at ~70 books
   // it is well under a second, and it only runs when the index is missing or the
@@ -102,6 +104,11 @@ class LibraryListActivity final : public UiTabListActivity {
   static void searchActionTrampoline(const freeink::ui::ActionEvent& event, void* user);
   static void rebuildActionTrampoline(const freeink::ui::ActionEvent& event, void* user);
   static void backActionTrampoline(const freeink::ui::ActionEvent& event, void* user);
+  static void authorHeadingTrampoline(const freeink::ui::ActionEvent& event, void* user);
+  // Author-sorted search results: a heading tap narrows the list to every book
+  // by that author; a tap on the heading there returns to the results.
+  void toggleAuthorOnly(int entry);
+  void leaveAuthorOnly();
 
   // Data
   void applyFilter();
@@ -163,6 +170,13 @@ class LibraryListActivity final : public UiTabListActivity {
   std::unique_ptr<uint16_t[]> filtered;
   uint16_t filteredCount = 0;
   bool filterFailed = false;
+  // Author-only view of a search: while set, the filter keeps every book whose
+  // record carries authorOnlyKey (the build's spelling-independent author key;
+  // empty = unknown author) instead of the query's matches. The query stays, so
+  // leaving returns to its results at the position saved in searchNav.
+  bool authorOnly = false;
+  std::string authorOnlyKey;
+  freeink::ui::ListNav searchNav;
 
   // One start row per group. Grouping is only offered for the sorted <=512-book
   // index, so this fallible allocation is at most 1 KiB and is reused after its
